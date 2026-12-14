@@ -21,6 +21,12 @@ on:
       - 'v*'
   workflow_dispatch: {}
 
+# master push 与 tag push 常常只差几秒，两条 run 并发推同一批 ref 会在 GitCode 上互抢
+# ref 锁（cannot lock ref: is at ... but expected ...）；串行化后后一条只剩 no-op 推送。
+concurrency:
+  group: sync-cn
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
